@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
+<title>Universal Chat Assistant</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root{
+        --bg: #0f1226;
+        --bg-grad-1:#6e8efb;
+        --bg-grad-2:#a777e3;
+        --panel: rgba(255,255,255,0.08);
+        --panel-2: rgba(255,255,255,0.06);
+        --text: #f7f7fb;
+        --muted:#c9c9d3;
+        --user: #5a7bff;
+        --user-2:#7c65ff;
+        --bot:#eef2ff;
+        --bot-text:#1f2335;
+        --accent:#7b8cff;
+        --border: rgba(255,255,255,0.15);
+        --shadow: 0 10px 30px rgba(0,0,0,.35);
+        --success: #4ade80;
+        --error: #f87171;
+    }
+    
+    [data-theme="light"] {
+        --bg:#f3f5ff;
+        --panel: rgba(255,255,255,0.8);
+        --panel-2: rgba(255,255,255,0.65);
+        --text:#141626;
+        --muted:#63677f;
+        --bot:#f5f7ff;
+        --bot-text:#16182a;
+        --border: rgba(20,22,38,0.08);
+        --shadow: 0 10px 24px rgba(24,28,52,.12);
+        --success: #16a34a;
+        --error: #dc2626;
+    }
+
+    *{ box-sizing: border-box }
+    html,body{ height:100% }
+    body{
+        margin:0;
+        background:
+            radial-gradient(1200px 800px at 10% -10%, var(--bg-grad-2) -50%, transparent 50%),
+            radial-gradient(1200px 800px at 110% 10%, var(--bg-grad-1) -30%, transparent 50%),
+            var(--bg);
+        color:var(--text);
+        font: 16px/1.4 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+        display:flex; align-items:center; justify-content:center;
+        padding: clamp(12px, 2vw, 24px);
+        transition: background-color 0.3s;
+    }
+
+    .login-container, .signup-container {
+        width: min(400px, 90vw);
+        padding: 30px;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        text-align: center;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .login-container.hidden, .signup-container.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(20px);
+        display: none;
+    }
+    .login-logo, .signup-logo {
+        width: 70px; height: 70px; border-radius: 16px; margin: 0 auto 20px; display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+        font-size: 32px;
+    }
+    .login-title, .signup-title { margin: 0 0 8px; font-weight: 700; font-size: 24px; }
+    .login-subtitle, .signup-subtitle { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+    .login-form, .signup-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { text-align: left; }
+    .form-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+    .form-input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font: inherit; transition: border-color 0.2s; }
+    .form-input:focus { outline: none; border-color: var(--accent); }
+    .login-btn, .signup-btn {
+        padding: 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, var(--user), var(--user-2)); color: white; font: inherit; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; margin-top: 8px; box-shadow: 0 4px 12px rgba(92, 103, 255, 0.3);
+    }
+    .login-btn:hover, .signup-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(92, 103, 255, 0.4); }
+    .login-error, .signup-error { color: var(--error); font-size: 14px; margin-top: 16px; display: none; }
+    .login-error.visible, .signup-error.visible { display: block; }
+    .auth-switch { margin-top: 18px; font-size: 13px; color: var(--muted); }
+    .auth-switch button { background: transparent; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0 4px; }
+
+    .app{
+        width: min(1100px, 96vw);
+        height: min(88vh, 900px);
+        display:flex; flex-direction:column;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        display: none;
+    }
+    .app.visible { opacity: 1; transform: scale(1); display: flex; }
+
+    .topbar{ position: sticky; top:0; z-index:10; display:flex; align-items:center; gap:10px; padding:14px 16px; background: linear-gradient(180deg, var(--panel), var(--panel-2)); border-bottom: 1px solid var(--border); }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px; }
+    .brand .logo{ width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+    .topbar .spacer{ flex:1 }
+    .controls{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    select, button.icon, .theme-toggle, .clear-chat, .new-chat { height:36px; border-radius:10px; border:1px solid var(--border); background: var(--panel-2); color:var(--text); padding: 6px 12px; font: inherit; cursor:pointer; outline: none; transition: .2s ease; }
+    select:hover, button.icon:hover, .theme-toggle:hover, .clear-chat:hover, .new-chat:hover { transform: translateY(-1px); }
+
+    .messages{ flex:1; overflow:auto; padding:18px 18px 8px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth; }
+    .bubble{ max-width: min(72ch, 85%); padding: 10px 12px; border-radius: 14px; position: relative; word-wrap: break-word; white-space: pre-wrap; animation: fadeIn .2s ease both; }
+    .row{ display:flex; gap:10px; align-items:flex-end; }
+    .row.user{ justify-content:flex-end }
+    .row.bot{ justify-content:flex-start }
+    .avatar{ width:32px; height:32px; border-radius: 10px; flex:0 0 32px; display:grid; place-items:center; font-size:14px; font-weight:700; background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2)); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+    .row.user .avatar{ background: linear-gradient(135deg, var(--user), var(--user-2)); }
+    .bubble.user{ background: linear-gradient(135deg, var(--user), var(--user-2)); color:#fff; border-bottom-right-radius: 6px; }
+    .bubble.bot{ background: var(--bot); color: var(--bot-text); border-bottom-left-radius: 6px; border: 1px solid rgba(0,0,0,.04); }
+    .meta{ font-size: 12px; color: var(--muted); margin-top:4px; padding:0 2px; }
+
+    /* File/Voice Message Styling */
+    .bubble.attachment { padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+    .bubble.attachment .file-icon { font-size: 20px; color: var(--text); }
+    .bubble.attachment.user .file-icon { color: #fff; }
+    .bubble.attachment .file-name { font-size: 14px; font-weight: 500; }
+
+    /* Voice Note Styling */
+    .bubble.voice-note { padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+    .bubble.voice-note i { font-size: 16px; }
+    .bubble.voice-note span { font-size: 14px; }
+    .bubble.voice-note.user i { color: #fff; }
+    .bubble.voice-note.bot i { color: var(--bot-text); }
+
+    .composer{ padding: 12px; border-top: 1px solid var(--border); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+    .composer-inner{ display:flex; gap:10px; align-items:flex-end; background: var(--bot); color: var(--bot-text); padding: 10px; border-radius: 14px; border: 1px solid rgba(0,0,0,.05); }
+    .textarea{ flex:1; min-height: 22px; max-height: 140px; padding: 8px 10px; border: none; outline: none; resize:none; background: transparent; color: inherit; font: inherit; }
+    .composer-actions{ display: flex; align-items: center; gap: 6px; }
+    .action-btn { width: 36px; height: 36px; border-radius: 10px; background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; transition: color 0.2s; }
+    .action-btn:hover { color: var(--text); }
+    .send{ width:44px; height:44px; border-radius: 12px; border:none; background: linear-gradient(135deg, var(--user), var(--user-2)); display:grid; place-items:center; cursor:pointer; transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease; box-shadow: 0 6px 16px rgba(92, 103, 255, .35); }
+    .send:disabled{ opacity:.5; cursor: not-allowed; box-shadow: none; }
+    .send:hover{ transform: translateY(-1px) }
+    .send svg{ width:20px; height:20px; fill:white; transform: translateX(0) }
+    .send:active svg{ transform: translateX(2px) }
+
+    .typing{ display:flex; align-items:center; gap:8px; padding: 2px 4px; color:var(--muted); }
+    .dots{ display:inline-flex; gap:4px }
+    .dots i{ width:6px; height:6px; border-radius:50%; background: currentColor; opacity:.45; animation: bounce 1.2s infinite; }
+    .dots i:nth-child(2){ animation-delay: .15s }
+    .dots i:nth-child(3){ animation-delay: .3s }
+
+    .fab{ position: absolute; right: 16px; bottom: 88px; z-index: 5; width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background: var(--panel); backdrop-filter: blur(6px); display:none; place-items:center; cursor:pointer; }
+
+    /* Settings Panel */
+    .settings-panel {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 380px;
+        height: 100vh;
+        background: var(--panel);
+        backdrop-filter: blur(10px);
+        border-left: 1px solid var(--border);
+        box-shadow: -10px 0 30px rgba(0,0,0,.2);
+        padding: 20px;
+        overflow-y: auto;
+        transition: right 0.3s ease;
+        z-index: 1000;
+    }
+    .settings-panel.open {
+        right: 0;
+    }
+    .settings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+    }
+    .settings-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+    .close-settings {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: var(--text);
+        cursor: pointer;
+    }
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding: 16px;
+        background: var(--panel-2);
+        border-radius: 12px;
+    }
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+    }
+    .user-info {
+        flex: 1;
+    }
+    .user-name {
+        font-weight: 600;
+        margin: 0 0 4px 0;
+    }
+    .user-email {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+    }
+    .settings-section {
+        margin-bottom: 24px;
+    }
+    .settings-section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 12px 0;
+        color: var(--text);
+    }
+    .settings-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .settings-option:last-child {
+        border-bottom: none;
+    }
+    .option-label {
+        font-size: 14px;
+    }
+    .option-value {
+        font-size: 14px;
+        color: var(--muted);
+    }
+    .settings-btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: var(--panel-2);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        transition: background 0.2s;
+        text-align: left;
+        margin-bottom: 8px;
+    }
+    .settings-btn:hover {
+        background: var(--border);
+    }
+    .settings-btn.danger {
+        color: var(--error);
+    }
+
+    /* Overlay for settings panel */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        z-index: 999;
+        display: none;
+    }
+    .overlay.visible {
+        display: block;
+    }
+
+    @keyframes fadeIn{ from{opacity:0; transform: translateY(6px)} to{opacity:1; transform:none} }
+    @keyframes bounce{ 0%,80%,100%{ transform: translateY(0)} 40%{ transform: translateY(-4px)} }
+
+    /* Utilities */
+    .hidden{ display:none !important }
+    .sr-only{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+    <div class="login-container" id="loginContainer">
+        <div class="login-logo">⚡</div>
+        <h1 class="login-title">Universal Chat Assistant</h1>
+        <p class="login-subtitle">Sign in to start chatting in any language</p>
+        <form class="login-form" id="loginForm">
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" class="form-input" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="login-btn">Sign In</button>
+        </form>
+        <div class="login-error" id="loginError">Invalid credentials. Please try again.</div>
+        <div class="auth-switch">New here? <button id="toSignup" aria-label="Create account">Create an account</button></div>
+        <div style="margin-top: 16px; font-size: 13px; color: var(--muted)">Demo: Use any username and password to login</div>
+    </div>
+
+    <div class="signup-container hidden" id="signupContainer" aria-hidden="true">
+        <div class="signup-logo">⚡</div>
+        <h1 class="signup-title">Create your account</h1>
+        <p class="signup-subtitle">It's quick and free. You'll be signed in after creating.</p>
+        <form class="signup-form" id="signupForm" novalidate>
+            <div class="form-group">
+                <label for="su-username" class="form-label">Username</label>
+                <input type="text" id="su-username" class="form-input" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label for="su-email" class="form-label">Email (optional)</label>
+                <input type="email" id="su-email" class="form-input" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label for="su-password" class="form-label">Password</label>
+                <input type="password" id="su-password" class="form-input" placeholder="Create a password" minlength="4" required>
+            </div>
+            <div class="form-group">
+                <label for="su-confirm" class="form-label">Confirm Password</label>
+                <input type="password" id="su-confirm" class="form-input" placeholder="Re-enter password" minlength="4" required>
+            </div>
+            <button type="submit" class="signup-btn">Create Account</button>
+        </form>
+        <div class="signup-error" id="signupError">Please fill all required fields and make sure passwords match.</div>
+        <div class="auth-switch">Already have an account? <button id="toSignin" aria-label="Back to sign in">Back to sign in</button></div>
+    </div>
+
+    <div class="app" id="app" role="application" aria-label="Universal Chat Assistant">
+        <header class="topbar">
+            <div class="brand" aria-label="App brand">
+                <div class="logo" aria-hidden="true">⚡</div>
+                <div>
+                    <div>Universal Chat Assistant</div>
+                    <div style="font-size:12px; color:var(--muted)">Talk in any language</div>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <div class="controls" aria-label="Language controls">
+                <button id="new-chat" class="new-chat" title="Start new chat">🆕 New Chat</button>
+                <select id="ui-lang" title="Message language">
+                    <option value="auto">Auto-detect</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="en">English</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                    <option value="de">Deutsch (German)</option>
+                    <option value="zh">中文 (Chinese)</option>
+                    <option value="ja">日本語 (Japanese)</option>
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="pt">Português (Portuguese)</option>
+                    <option value="ru">Русский (Russian)</option>
+                    <option value="bn">বাংলা (Bengali)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="tr">Türkçe (Turkish)</option>
+                    <option value="ko">한국어 (Korean)</option>
+                    <option value="it">Italiano (Italian)</option>
+                    <option value="nl">Nederlands (Dutch)</option>
+                    <option value="pl">Polski (Polish)</option>
+                    <option value="th">ไทย (Thai)</option>
+                    <option value="vi">Tiếng Việt (Vietnamese)</option>
+                </select>
+                <select id="translate-to" title="Translate responses to">
+                    <option value="none">No translation</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="en">English</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                    <option value="de">Deutsch (German)</option>
+                    <option value="zh">中文 (Chinese)</option>
+                    <option value="ja">日本語 (Japanese)</option>
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="pt">Português (Portuguese)</option>
+                    <option value="ru">Русский (Russian)</option>
+                    <option value="bn">বাংলা (Bengali)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="tr">Türkçe (Turkish)</option>
+                    <option value="ko">한국어 (Korean)</option>
+                    <option value="it">Italiano (Italian)</option>
+                    <option value="nl">Nederlands (Dutch)</option>
+                    <option value="pl">Polski (Polish)</option>
+                    <option value="th">ไทย (Thai)</option>
+                    <option value="vi">Tiếng Việt (Vietnamese)</option>
+                </select>
+                <button id="clear-chat" class="clear-chat" title="Clear chat history">🗑️ Clear</button>
+                <button id="theme" class="theme-toggle" aria-pressed="false" title="Toggle theme">🌗 Theme</button>
+                <button id="settings-btn" class="theme-toggle" title="Settings">⚙️ Settings</button>
+                <button id="logout" class="theme-toggle" title="Logout">🚪 Logout</button>
+            </div>
+        </header>
+
+        <main class="messages" id="messages" aria-live="polite" aria-busy="false"></main>
+
+        <button id="scrollFab" class="fab" title="Scroll to bottom" aria-label="Scroll to bottom">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 16l-6-6h12l-6 6z"></path></svg>
+        </button>
+
+        <footer class="composer" role="group" aria-label="Message composer">
+            <div class="composer-inner">
+                <div class="composer-actions">
+                    <input type="file" id="fileInput" class="hidden" multiple />
+                    <button class="action-btn" id="attachBtn" aria-label="Attach file">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button class="action-btn" id="voiceBtn" aria-label="Send voice message">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+                <textarea id="input" class="textarea" rows="1" placeholder="Type a message..." aria-label="Type a message. Press Enter to send, Shift+Enter for a new line"></textarea>
+                <button id="send" class="send" disabled aria-label="Send message" title="Send (Enter)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+            <div class="typing hidden" id="typing" role="status" aria-live="assertive">
+                Assistant is typing <span class="dots"><i></i><i></i><i></i></span>
+            </div>
+            <div class="meta" style="padding-left:6px;">Press <strong>Enter</strong> to send • <strong>Shift+Enter</strong> for newline</div>
+        </footer>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="overlay" id="overlay"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h2 class="settings-title">Settings</h2>
+            <button class="close-settings" id="closeSettings">×</button>
+        </div>
+        
+        <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div class="user-info">
+                <h3 class="user-name" id="userName">User Name</h3>
+                <p class="user-email" id="userEmail">user@example.com</p>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3 class="settings-section-title">Account</h3>
+            <div class="settings-option">
+                <span class="option-label">Username</span>
+                <span class="option-value" id="settingsUsername">username</span>
+            </div>
+            <div class="settings-option">
+                <span class="option-label">Email</span>
+                <span class="option-value" id="settingsEmail">user@example.com</span>
+            </div>
+            <div class="settings-option">
+                <span class="option-label">Member since</span>
+                <span class="option-value" id="memberSince">Today</span>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3 class="settings-section-title">Preferences</h3>
+            <button class="settings-btn" id="changeThemeBtn">
+                Change Theme
+            </button>
+            <button class="settings-btn" id="changeLanguageBtn">
+                Language Preferences
+            </button>
+            <button class="settings-btn" id="notificationSettingsBtn">
+                Notification Settings
+            </button>
+        </div>
+        
+        <div class="settings-section">
+            <h3 class="settings-section-title">Privacy & Security</h3>
+            <button class="settings-btn">
+                Privacy Policy
+            </button>
+            <button class="settings-btn">
+                Data Usage
+            </button>
+            <button class="settings-btn danger" id="deleteAccountBtn">
+                Delete Account
+            </button>
+        </div>
+        
+        <div class="settings-section">
+            <button class="settings-btn danger" id="logoutSettingsBtn">
+                Log Out
+            </button>
+        </div>
+    </div>
+
+<script>
+(() => {
+    const qs = s => document.querySelector(s);
+    const messagesEl = qs('#messages');
+    const inputEl = qs('#input');
+    const sendBtn = qs('#send');
+    const typingEl = qs('#typing');
+    const fab = qs('#scrollFab');
+    const themeBtn = qs('#theme');
+    const uiLang = qs('#ui-lang');
+    const translateTo = qs('#translate-to');
+    const loginContainer = qs('#loginContainer');
+    const signupContainer = qs('#signupContainer');
+    const app = qs('#app');
+    const loginForm = qs('#loginForm');
+    const loginError = qs('#loginError');
+    const logoutBtn = qs('#logout');
+    const clearChatBtn = qs('#clear-chat');
+    const newChatBtn = qs('#new-chat');
+    const usernameInput = qs('#username');
+    const passwordInput = qs('#password');
+    const toSignupBtn = qs('#toSignup');
+    const toSigninBtn = qs('#toSignin');
+    const signupForm = qs('#signupForm');
+    const suUser = qs('#su-username');
+    const suPass = qs('#su-password');
+    const suConfirm = qs('#su-confirm');
+    const suEmail = qs('#su-email');
+    const signupError = qs('#signupError');
+    const attachBtn = qs('#attachBtn');
+    const fileInput = qs('#fileInput');
+    const voiceBtn = qs('#voiceBtn');
+    const settingsBtn = qs('#settings-btn');
+    const settingsPanel = qs('#settingsPanel');
+    const closeSettings = qs('#closeSettings');
+    const overlay = qs('#overlay');
+    const userAvatar = qs('#userAvatar');
+    const userName = qs('#userName');
+    const userEmail = qs('#userEmail');
+    const settingsUsername = qs('#settingsUsername');
+    const settingsEmail = qs('#settingsEmail');
+    const memberSince = qs('#memberSince');
+    const logoutSettingsBtn = qs('#logoutSettingsBtn');
+    const changeThemeBtn = qs('#changeThemeBtn');
+    const deleteAccountBtn = qs('#deleteAccountBtn');
+
+    const STORAGE_KEY = 'universal-chat-history-v2';
+    const AUTH_KEY = 'universal-chat-auth';
+    const THEME_KEY = 'theme-pref';
+    const USER_DATA_KEY = 'user-data';
+
+    const responses = {
+        te: [
+            "నేను అనువాదం, సారాంశాలు మరియు మరిన్నింటిలో సహాయపడగలను.",
+            "మంచి ప్రశ్న! ఇక్కడ ఒక త్వరిత ఆలోచన ఉంది.",
+            "నేను అనేక పనులలో సహాయం చేయడానికి రూపొందించబడ్డాను.",
+            "మీరు ఏమి సృష్టించాలనుకుంటున్నారో నాకు చెప్పండి."
+        ],
+        en: [ "I can help with translation, summaries, and more.", "Great question! Here's a quick thought.", "I'm designed to assist with many tasks.", "Tell me what you want to create." ],
+        es: [ "Puedo ayudar con traducciones, resúmenes y más.", "¡Buena pregunta! Aquí va una idea rápida.", "Estoy diseñado para ayudar con muchas tareas.", "Dime qué quieres crear." ],
+        fr: [ "Je peux aider avec la traduction, des résumés et plus encore.", "Bonne question ! Voici une idée rapide.", "Je suis conçu pour aider sur de nombreuses tâches.", "Dis-moi ce que tu veux créer." ],
+        de: [ "Ich kann bei Übersetzungen, Zusammenfassungen und mehr helfen.", "Gute Frage! Hier ein kurzer Gedanke.", "Ich bin für viele Aufgaben konzipiert.", "Sag mir, was du erstellen möchtest." ],
+        zh: [ "我可以帮助翻译、总结等任务。", "好问题！这是一个快速想法。", "我被设计用于协助许多任务。", "告诉我你想创建什么。" ],
+        ja: [ "翻訳や要約など、いろいろお手伝いできます。", "いい質問ですね！手短にまとめます。", "多くのタスクを支援するように設計されています。", "作りたいものを教えてください。" ],
+        ar: [ "أستطيع المساعدة في الترجمة والملخصات والمزيد.", "سؤال رائع! إليك فكرة سريعة.", "تم تصميمي للمساعدة في العديد من المهام.", "أخبرني بما تريد إنشاءه." ],
+        hi: [ "मैं अनुवाद, सारांश और बहुत कुछ में मदद कर सकता हूँ।", "अच्छा सवाल! यहाँ एक त्वरित विचार है।", "मैं कई कार्यों में सहायता के लिए बनाया गया हूँ।", "बताइए आप क्या बनाना चाहते हैं।" ],
+        pt: [ "Posso ajudar com tradução, resumos e muito mais.", "Ótima pergunta! Aqui vai um pensamento rápido.", "Fui projetado para ajudar com muitas tarefas.", "Diga-me o que você quer criar." ],
+        ru: [ "Я могу помочь с переводом, резюме и многим другим.", "Отличный вопрос! Вот быстрая мысль.", "Я создан для помощи во многих задачах.", "Скажите мне, что вы хотите создать." ],
+        bn: [ "আমি অনুবাদ, সারাংশ এবং আরও অনেক কিছুতে সাহায্য করতে পারি।", "ভালো প্রশ্ন! এখানে একটি দ্রুত চিন্তা আছে।", "আমি অনেক কাজে সাহায্য করার জন্য ডিজাইন করা হয়েছে।", "আমাকে বলুন আপনি কী তৈরি করতে চান।" ],
+        pa: [ "ਮੈਂ ਅਨੁਵਾਦ, ਸਾਰਾਂਸ਼ ਅਤੇ ਹੋਰ ਬਹੁਤ ਕੁਝ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।", "ਬਹੁਤੀਆਂ ਪ੍ਰਸ਼ਨ! ਇੱਥੇ ਇੱਕ ਤੁਰੰਤ ਵਿਚਾਰ ਹੈ।", "ਮੈਨੂੰ ਬਹੁਤ ਸਾਰੇ ਕਾਰਜਾਂ ਵਿੱਚ ਸਹਾਇਤਾ ਲਈ ਤਿਆਰ ਕੀਤਾ ਗਿਆ ਹੈ।", "ਮੈਨੂੰ ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕੀ ਬਣਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ।" ],
+        mr: [ "मी भाषांतर, सारांश आणि अधिक मदत करू शकतो.", "छान प्रश्न! येथे एक द्रुत विचार आहे.", "मी अनेक कार्यांमध्ये मदत करण्यासाठी डिझाइन केलेले आहे.", "मला सांगा की आपण काय तयार करू इच्छिता." ],
+        ta: [ "நான் மொழிபெயர்ப்பு, சுருக்கங்கள் மற்றும் பலவற்றில் உதவ முடியும்.", "நல்ல கேள்வி! இங்கே ஒரு விரைவான சிந்தனை.", "நான் பல பணிகளில் உதவ வடிவமைக்கப்பட்டுள்ளேன்.", "நீங்கள் என்ன உருவாக்க விரும்புகிறீர்கள் என்று சொல்லுங்கள்." ],
+        tr: [ "Çeviri, özetler ve daha fazlasında yardımcı olabilirim.", "Harika soru! İşte hızlı bir düşünce.", "Birçok görevde yardımcı olmak için tasarlandım.", "Ne yaratmak istediğini söyle." ],
+        ko: [ "번역, 요약 및 더 많은 것을 도와드릴 수 있습니다.", "좋은 질문이에요! 빠른 생각을 알려드릴게요.", "저는 많은 작업을 돕기 위해 설계되었습니다.", "무엇을 만들고 싶은지 말해주세요." ],
+        it: [ "Posso aiutare con traduzioni, riassunti e altro ancora.", "Ottima domanda! Ecco un pensiero veloce.", "Sono progettato per assistere in molti compiti.", "Dimmi cosa vuoi creare." ],
+        nl: [ "Ik kan helpen met vertalingen, samenvattingen en meer.", "Goede vraag! Hier is een snelle gedachte.", "Ik ben ontworpen om te helpen met veel taken.", "Vertel me wat je wilt creëren." ],
+        pl: [ "Mogę pomóc w tłumaczeniu, podsumowaniach i nie tylko.", "Dobre pytanie! Oto szybka myśl.", "Zostałem zaprojektowany do pomocy w wielu zadaniach.", "Powiedz mi, co chcesz stworzyć." ],
+        th: [ "ฉันสามารถช่วยในการแปล สรุป และอื่นๆ ได้", "คำถามที่ดี! นี่คือความคิดอย่างรวดเร็ว", "ฉันถูกออกแบบมาเพื่อช่วยในงานหลายอย่าง", "บอกฉันว่าคุณต้องการสร้างอะไร" ],
+        vi: [ "Tôi có thể hỗ trợ dịch thuật, tóm tắt và hơn thế nữa.", "Câu hỏi tuyệt vời! Đây là một suy nghĩ nhanh.", "Tôi được thiết kế để hỗ trợ nhiều tác vụ.", "Hãy cho tôi biết bạn muốn tạo gì." ]
+    };
+
+    // Jokes database
+    const jokes = {
+        te: [
+            "ఎందుకు కంప్యూటర్లు అనారోగ్యంగా ఉంటాయి? వాటికి వైరస్లు వస్తాయి కాబట్టి!",
+            "ఒక పుస్తకం మరొక పుస్తకాన్ని ఏమని అంటుంది? నన్ను తెరువు, నేను కథను చెప్పుతాను!",
+            "తెలుగు ఎలా నేర్చుకోవాలి? ప్రతిరోజూ మాట్లాడండి!",
+            "రెండు మిర్చీలు ఏమి మాట్లాడుకున్నాయి? మనం రెండూ చాలా 'హాట్'గా ఉన్నాం!"
+        ],
+        en: [
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "What did one ocean say to the other ocean? Nothing, they just waved.",
+            "Why don't skeletons fight each other? They don't have the guts.",
+            "What do you call a fake noodle? An impasta!",
+            "Why did the scarecrow win an award? Because he was outstanding in his field!",
+            "What's the best thing about Switzerland? I don't know, but the flag is a big plus.",
+            "How does a penguin build its house? Igloos it together!",
+            "Why did the math book look so sad? Because it had too many problems.",
+            "What do you call a bear with no teeth? A gummy bear!",
+            "Why couldn't the bicycle stand up by itself? It was two tired!"
+        ],
+        es: [
+            "¿Por qué los pájaros vuelan hacia el sur en invierno? Porque caminando tardarían demasiado.",
+            "¿Qué le dice un jaguar a otro jaguar? ¡Jaguar you!",
+            "¿Cómo se dice pañuelo en japonés? Saka-moko.",
+            "¿Qué hace una abeja en el gimnasio? ¡Zum-ba!",
+            "¿Por qué los peces no pueden usar computadoras? Porque se ahogan en el internet.",
+            "¿Qué le dice un techo a otro? Techo de menos.",
+            "¿Cuál es el colmo de un electricista? Tener mala corriente.",
+            "¿Qué hace una abeja en el gimnasio? Zum-ba.",
+            "¿Cómo se despiden los químicos? Ácido un placer.",
+            "¿Qué le dice un semáforo a otro? No me mires, me estien cambiando."
+        ],
+        fr: [
+            "Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ? Parce que sinon ils tombent dans le bateau.",
+            "Qu'est-ce qu'un canard en plastique ? Un canard étanche.",
+            "Pourquoi les livres de maths sont-ils toujours tristes ? Parce qu'ils ont trop de problèmes.",
+            "Comment appelle-t-on un chat qui a mangé un citron ? Un chat acide.",
+            "Qu'est-ce qui est jaune et qui attend ? Jonathan.",
+            "Qu'est-ce qui est pire qu'un œuf pourri ? Un œuf pourri avec una mauvaise haleine.",
+            "Pourquoi les plongeurs plongent-ils toujours en arrière et nunca en avant ? Parce que sinon, ils tombent dans le bateau.",
+            "Comment appelle-t-on un chien magicien ? Un labracadabrador.",
+            "Qu'est-ce qui est petit, marron et qui murmure ? Un noix publique.",
+            "Pourquoi les canards sont-ils toujours à l'heure ? Parce qu'ils sont dans l'étang."
+        ],
+        de: [
+            "Warum können Geister keine Lügen erzählen? Weil man durch sie hindurchsieht.",
+            "Was ist der Lieblingssnack eines Gespenstes? Spuketti!",
+            "Warum hat der Vampir keine Freunde? Weil er so ein Blutsauger ist.",
+            "Was macht ein Clown im Büro? Faxen.",
+            "Warum tragen Elefanten keine Stiefel? Weil sie keinen Schuhkarton finden.",
+            "Was ist grün und steht vor der Tür? Ein Klopfsalat.",
+            "Warum haben Frösche so große Mäuler? Weil sie auch große Fliegen fressen.",
+            "Was ist das Gegenteil von Reformhaus? Reh hinterm Haus.",
+            "Warum geht die Polizei nicht übern Rasen? Weil sie nicht trampeln darf.",
+            "Was ist weiß und rollt den Berg hinauf? Eine Lawine mit Heimweh."
+        ],
+        // Add jokes for other languages as needed
+        hi: [
+            "कंप्यूटर बीमार क्यों हो गया? क्योंकि उसे वायरस लग गया!",
+            "एक किताब ने दूसरी किताब से क्या कहा? मुझे खोलो, मैं एक कहानी सुनाती हूँ!",
+            "दो मिर्चियाँ आपस में क्या बात कर रही थीं? हम दोनों बहुत 'हॉट' हैं!"
+        ],
+        pt: [
+            "Por que o computador foi ao médico? Porque tinha um vírus!",
+            "O que um livro disse para o outro? Abre-me, eu conto uma história!",
+            "Duas pimentas conversando: Somos ambas muito 'picantes'!"
+        ],
+        ru: [
+            "Почему компьютер заболел? Потому что у него был вирус!",
+            "Что одна книга сказала другой? Открой меня, я расскажу историю!",
+            "Две перчинки разговаривают: Мы обе очень 'острые'!"
+        ]
+    };
+
+    // Helper functions for different capabilities
+    const capabilities = {
+        // Arithmetic operations
+        arithmetic: (text) => {
+            // Match simple arithmetic expressions
+            const arithmeticRegex = /^(\d+\.?\d*)\s*([\+\-\*\/x])\s*(\d+\.?\d*)$/;
+            const match = text.match(arithmeticRegex);
+            
+            if (match) {
+                const num1 = parseFloat(match[1]);
+                const operator = match[2];
+                const num2 = parseFloat(match[3]);
+                
+                let result;
+                switch (operator) {
+                    case '+': result = num1 + num2; break;
+                    case '-': result = num1 - num2; break;
+                    case '*': case 'x': result = num1 * num2; break;
+                    case '/': 
+                        if (num2 === 0) return "I can't divide by zero!";
+                        result = num1 / num2; 
+                        break;
+                    default: return null;
+                }
+                
+                return `The result of ${num1} ${operator} ${num2} is ${result}`;
+            }
+            return null;
+        },
+        
+        // Jokes
+        tellJoke: (text, lang = 'en') => {
+            const jokeTriggers = ['joke', 'funny', 'laugh', 'humor', 'chiste', 'blague', 'witz', 'hasi', 'maza', '笑话', '笑い'];
+            const langJokes = jokes[lang] || jokes.en;
+            
+            if (jokeTriggers.some(trigger => text.toLowerCase().includes(trigger))) {
+                return langJokes[Math.floor(Math.random() * langJokes.length)];
+            }
+            return null;
+        },
+        
+        // Date and time
+        getDateTime: (text) => {
+            const timeTriggers = ['time', 'hour', 'clock', 'hora', 'heure', 'uhr', 'zeit', 'समय', 'เวลา', '시간'];
+            const dateTriggers = ['date', 'day', 'today', 'fecha', 'date', 'datum', 'तारीख', 'วันที่', '날짜'];
+            
+            if (timeTriggers.some(trigger => text.toLowerCase().includes(trigger))) {
+                const now = new Date();
+                return `The current time is ${now.toLocaleTimeString()}`;
+            }
+            
+            if (dateTriggers.some(trigger => text.toLowerCase().includes(trigger))) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                return `Today is ${now.toLocaleDateString(undefined, options)}`;
+            }
+            
+            return null;
+        },
+        
+        // Simple greetings
+        greeting: (text) => {
+            const greetings = ['hello', 'hi', 'hey', 'greetings', 'hola', 'bonjour', 'hallo', '你好', 'こんにちは', 'नमस्ते', 'สวัสดี', '안녕', 'xin chào', 'ciao', 'hallo', 'hej'];
+            if (greetings.some(greet => text.toLowerCase().includes(greet))) {
+                return "Hello! How can I help you today?";
+            }
+            return null;
+        },
+        
+        // Weather (simulated)
+        weather: (text) => {
+            if (text.toLowerCase().includes('weather')) {
+                const conditions = ['sunny', 'cloudy', 'rainy', 'windy', 'snowy'];
+                const temps = ['warm', 'cool', 'cold', 'mild', 'hot'];
+                const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+                const randomTemp = Math.floor(Math.random() * 30) + 10; // 10-40°C
+                
+                return `The weather today is ${randomCondition} with a temperature of ${randomTemp}°C.`;
+            }
+            return null;
+        },
+        
+        // Help/commands
+        help: (text) => {
+            if (text.toLowerCase().includes('help') || text.toLowerCase().includes('what can you do')) {
+                return `I can help you with various tasks! Here's what I can do:
+- Simple arithmetic calculations (e.g., "2+2", "5*3")
+- Tell jokes (just ask for a joke!)
+- Tell you the current time and date
+- Answer greetings
+- Give weather information (simulated)
+- Translate between languages
+- Summarize text
+- And much more!`;
+            }
+            return null;
+        }
+    };
+    // 🔑 Backend Fetch Integration
+const API_BASE = "https://unichat-backend.onrender.com";  // Render backend URL
+
+async function askBackend(prompt) {
+  const res = await fetch(`${API_BASE}/api/generate/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt })
+  });
+  const data = await res.json();
+  return data.output;
+}
+
+
+    function checkAuth() {
+        const auth = localStorage.getItem(AUTH_KEY);
+        if (auth) { 
+            showApp(); 
+            updateUserProfile();
+            return true; 
+        }
+        return false;
+    }
+    
+    function login(username, password, email = "") {
+        if (username && password) {
+            localStorage.setItem(AUTH_KEY, JSON.stringify({ username }));
+            
+            // Save user data if it doesn't exist
+            let userData = JSON.parse(localStorage.getItem(USER_DATA_KEY) || '{}');
+            if (!userData[username]) {
+                userData[username] = {
+                    email: email || `${username}@example.com`,
+                    joinDate: new Date().toLocaleDateString(),
+                    avatarInitial: username.charAt(0).toUpperCase()
+                };
+                localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+            }
+            
+            showApp();
+            updateUserProfile();
+            return true;
+        }
+        return false;
+    }
+    
+    function updateUserProfile() {
+        const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+        const username = auth.username;
+        if (!username) return;
+        
+        const userData = JSON.parse(localStorage.getItem(USER_DATA_KEY) || '{}');
+        const user = userData[username] || {
+            email: `${username}@example.com`,
+            joinDate: new Date().toLocaleDateString(),
+            avatarInitial: username.charAt(0).toUpperCase()
+        };
+        
+        // Update UI with user data
+        userAvatar.textContent = user.avatarInitial;
+        userName.textContent = username;
+        userEmail.textContent = user.email;
+        settingsUsername.textContent = username;
+        settingsEmail.textContent = user.email;
+        memberSince.textContent = user.joinDate;
+    }
+    
+    function logout() {
+        localStorage.removeItem(AUTH_KEY);
+        // Clear chat history on logout to ensure new chat on next login
+        localStorage.removeItem(STORAGE_KEY);
+        hideApp();
+        closeSettingsPanel();
+    }
+    
+    function showApp() {
+        loginContainer.classList.add('hidden');
+        signupContainer.classList.add('hidden');
+        app.classList.add('visible');
+        initTheme();
+        loadHistory();
+        autoResize();
+        // Add a welcome message if the chat is empty
+        if (messagesEl.children.length === 0) {
+            addTextMessage("Hello! I'm your Universal Chat Assistant. I can help with arithmetic, jokes, translations, and more. Type 'help' to see what I can do!", 'bot');
+        }
+    }
+    
+    function hideApp() {
+        app.classList.remove('visible');
+        loginContainer.classList.remove('hidden');
+        signupContainer.classList.add('hidden');
+        usernameInput.value = '';
+        passwordInput.value = '';
+        loginError.classList.remove('visible');
+    }
+
+    const nowTime = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const atBottom = () => messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 8;
+
+    function saveHistory(){
+        const items = [...messagesEl.querySelectorAll('[data-role="msg"]')].map(el => {
+            let content;
+            if (el.dataset.attachmentType === 'file') {
+                content = { type: 'file', name: el.querySelector('.file-name').textContent };
+            } else if (el.dataset.attachmentType === 'voice') {
+                content = { type: 'voice', length: el.querySelector('span').textContent };
+            } else {
+                content = { type: 'text', text: el.querySelector('.bubble').textContent };
+            }
+            return {
+                role: el.dataset.type,
+                content: content,
+                time: el.querySelector('.meta time')?.getAttribute('datetime') || new Date().toISOString()
+            };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function loadHistory(){
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return;
+        try{ JSON.parse(raw).forEach(it => {
+            if(it.content.type === 'file'){
+                addFileMessage(it.content.name, it.role, new Date(it.time));
+            } else if (it.content.type === 'voice'){
+                addVoiceMessage(it.content.length, it.role, new Date(it.time));
+            } else {
+                addTextMessage(it.content.text, it.role, new Date(it.time));
+            }
+        }); } catch{
+             // Optional: If history is corrupt, just clear it.
+             localStorage.removeItem(STORAGE_KEY);
+        }
+    }
+
+    function clearHistory(){
+        localStorage.removeItem(STORAGE_KEY);
+        messagesEl.innerHTML = '';
+        // Add a welcome message after clearing
+        addTextMessage("Hello! I'm your Universal Chat Assistant. I can help with arithmetic, jokes, translations, and more. Type 'help' to see what I can do!", 'bot');
+    }
+
+    function addMessageElement(role, contentHtml, attachmentType) {
+        const row = document.createElement('div');
+        row.className = `row ${role}`;
+        row.setAttribute('data-role', 'msg');
+        row.dataset.type = role;
+        if (attachmentType) {
+            row.dataset.attachmentType = attachmentType;
+        }
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = role === 'user' ? 'U' : 'A';
+
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${role}`;
+        if (attachmentType === 'file') bubble.classList.add('attachment');
+        if (attachmentType === 'voice') bubble.classList.add('voice-note');
+        bubble.innerHTML = contentHtml;
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const t = document.createElement('time');
+        t.dateTime = new Date().toISOString();
+        t.textContent = nowTime();
+        meta.appendChild(t);
+
+        const wrap = document.createElement('div');
+        wrap.style.maxWidth = 'min(72ch, 85%)';
+        wrap.appendChild(bubble);
+        wrap.appendChild(meta);
+
+        if(role === 'user'){ row.appendChild(wrap); row.appendChild(avatar); }
+        else { row.appendChild(avatar); row.appendChild(wrap); }
+        
+        messagesEl.appendChild(row);
+        if(atBottom()) messagesEl.scrollTop = messagesEl.scrollHeight;
+        saveHistory();
+    }
+
+    function addTextMessage(text, role, time = new Date()) {
+        const row = document.createElement('div');
+        row.className = `row ${role}`;
+        row.setAttribute('data-role', 'msg');
+        row.dataset.type = role;
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = role === 'user' ? 'U' : 'A';
+        const wrap = document.createElement('div');
+        wrap.style.maxWidth = 'min(72ch, 85%)';
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${role}`;
+        bubble.textContent = text;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const t = document.createElement('time');
+        t.dateTime = time.toISOString();
+        t.textContent = nowTime();
+        meta.appendChild(t);
+        wrap.appendChild(bubble);
+        wrap.appendChild(meta);
+        if(role === 'user'){ row.appendChild(wrap); row.appendChild(avatar); }
+        else { row.appendChild(avatar); row.appendChild(wrap); }
+        messagesEl.appendChild(row);
+        if(atBottom()) messagesEl.scrollTop = messagesEl.scrollHeight;
+        saveHistory();
+    }
+    
+    function addFileMessage(fileName, role) {
+        const iconClass = fileName.endsWith('.pdf') ? 'fa-file-pdf' : fileName.endsWith('.docx') ? 'fa-file-word' : fileName.endsWith('.txt') ? 'fa-file-alt' : 'fa-file';
+        const html = `<i class="fas ${iconClass} file-icon"></i><span class="file-name">${fileName}</span>`;
+        addMessageElement(role, html, 'file');
+    }
+
+    function addVoiceMessage(length, role) {
+        const html = `<i class="fas fa-play-circle"></i><span>Voice note (${length}s)</span>`;
+        addMessageElement(role, html, 'voice');
+    }
+
+    function setTyping(on){
+        typingEl.classList.toggle('hidden', !on);
+        messagesEl.setAttribute('aria-busy', on ? 'true' : 'false');
+        if(on && atBottom()) messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    function autoResize(){
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+    }
+    function pickResponse(){
+        const lang = uiLang.value;
+        const bag = responses[lang] || responses.en;
+        return bag[Math.floor(Math.random() * bag.length)];
+    }
+    async function sendToBackend(userText, opts){
+        const arithmeticResult = capabilities.arithmetic(userText);
+        if (arithmeticResult) return arithmeticResult;
+
+        // … your built-in checks …
+
+        try {
+            const reply = await askBackend(userText); // ✅ uses API_BASE
+            return reply;
+        } catch (err) {
+            console.error(err);
+            return "Sorry, I couldn’t reach the AI service just now.";
+        }
+    }
+    // 🔹 Updated sendToBackend: built-in features first, else call backend
+async function sendToBackend(userText, opts){
+    const arithmeticResult = capabilities.arithmetic(userText);
+    if (arithmeticResult) return arithmeticResult;
+    
+    const jokeResult = capabilities.tellJoke(userText, opts.lang);
+    if (jokeResult) return jokeResult;
+    
+    const dateTimeResult = capabilities.getDateTime(userText);
+    if (dateTimeResult) return dateTimeResult;
+    
+    const greetingResult = capabilities.greeting(userText);
+    if (greetingResult) return greetingResult;
+    
+    const weatherResult = capabilities.weather(userText);
+    if (weatherResult) return weatherResult;
+    
+    const helpResult = capabilities.help(userText);
+    if (helpResult) return helpResult;
+    
+    // 👉 Otherwise, call your Django backend
+    try {
+        const reply = await askBackend(userText);
+        return reply;
+    } catch (err) {
+        console.error(err);
+        return "Sorry, I couldn’t reach the AI service just now.";
+    }
+}
+
+    async function handleSend(){
+        const text = inputEl.value.trim();
+        if(!text) return;
+        addTextMessage(text, 'user');
+        inputEl.value = '';
+        autoResize();
+        sendBtn.disabled = true;
+        setTyping(true);
+        try{
+            const reply = await sendToBackend(text, { lang: uiLang.value, translateTo: translateTo.value });
+            setTyping(false);
+            addTextMessage(reply, 'bot');
+        }catch(e){
+            setTyping(false);
+            addTextMessage("Oops, something went wrong. Please try again.", "bot");
+            console.error(e);
+        }
+    }
+
+    function onScroll(){ const show = !atBottom(); fab.style.display = show ? 'grid' : 'none'; }
+
+    function applyTheme(pref){
+        document.documentElement.dataset.theme = pref;
+        localStorage.setItem(THEME_KEY, pref);
+        if(pref === 'dark'){
+            themeBtn.setAttribute('aria-pressed','true');
+            themeBtn.textContent = '🌞 Light';
+        } else {
+            themeBtn.setAttribute('aria-pressed','false');
+            themeBtn.textContent = '🌙 Dark';
+        }
+    }
+    function initTheme(){
+        const saved = localStorage.getItem(THEME_KEY);
+        if(saved){ applyTheme(saved); return; }
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    function greetFor(lang){
+        const g = { 
+            te: "నమస్కారం! నేను మీకు ఎలా సహాయపడగలను?",
+            es: "¡Hola! ¿En qué puedo ayudarte?", 
+            fr: "Bonjour ! Comment puis-je vous aider ?", 
+            de: "Hallo! Wie kann ich Ihnen helfen?", 
+            zh: "你好！我能帮你什么？", 
+            ja: "こんにちは！どのようにお手伝いできますか？", 
+            ar: "مرحبًا! كيف يمكنني مساعدتك؟", 
+            hi: "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?", 
+            en: "Hello! How can I help you?",
+            pt: "Olá! Como posso ajudá-lo?",
+            ru: "Привет! Как я могу вам помочь?",
+            bn: "হ্যালো! আমি আপনাকে কিভাবে সাহায্য করতে পারি?",
+            pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?",
+            mr: "नमस्कार! मी तुमची कशी मदत करू शकतो?",
+            ta: "வணக்கம்! நான் உங்களுக்கு எவ்வாறு உதவ முடியும்?",
+            tr: "Merhaba! Size nasıl yardımcı olabilirim?",
+            ko: "안녕하세요! 어떻게 도와드릴까요?",
+            it: "Ciao! Come posso aiutarti?",
+            nl: "Hallo! Hoe kan ik u helpen?",
+            pl: "Cześć! Jak mogę pomóc?",
+            th: "สวัสดี! ฉันจะช่วยคุณได้อย่างไร?",
+            vi: "Xin chào! Tôi có thể giúp gì cho bạn?"
+        };
+        return g[lang] || g.en;
+    }
+    
+    function openSettingsPanel() {
+        settingsPanel.classList.add('open');
+        overlay.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeSettingsPanel() {
+        settingsPanel.classList.remove('open');
+        overlay.classList.remove('visible');
+        document.body.style.overflow = '';
+    }
+
+    // Event wiring
+    inputEl.addEventListener('input', () => { sendBtn.disabled = !inputEl.value.trim(); autoResize(); });
+    inputEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); } });
+    sendBtn.addEventListener('click', handleSend);
+    messagesEl.addEventListener('scroll', onScroll);
+    fab.addEventListener('click', () => messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' }));
+    themeBtn.addEventListener('click', ()=>{ const next = themeBtn.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark'; applyTheme(next); });
+    uiLang.addEventListener('change', ()=>{ addTextMessage(greetFor(uiLang.value), 'bot'); });
+    clearChatBtn.addEventListener('click', clearHistory);
+    newChatBtn.addEventListener('click', clearHistory);
+    
+    // Settings panel events
+    settingsBtn.addEventListener('click', openSettingsPanel);
+    closeSettings.addEventListener('click', closeSettingsPanel);
+    overlay.addEventListener('click', closeSettingsPanel);
+    logoutSettingsBtn.addEventListener('click', logout);
+    changeThemeBtn.addEventListener('click', () => {
+        const next = themeBtn.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+        applyTheme(next);
+    });
+    deleteAccountBtn.addEventListener('click', () => {
+        if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+            const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+            const username = auth.username;
+            
+            if (username) {
+                // Remove user data
+                let userData = JSON.parse(localStorage.getItem(USER_DATA_KEY) || '{}');
+                delete userData[username];
+                localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+            }
+            
+            // Log out and clear data
+            logout();
+            alert("Your account has been deleted.");
+        }
+    });
+
+    // File attachment
+    attachBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            addFileMessage(file.name, 'user');
+            setTyping(true);
+            setTimeout(() => {
+                setTyping(false);
+                addTextMessage("File received! How can I process this for you?", 'bot');
+            }, 1500);
+            e.target.value = ''; // Reset the input
+        }
+    });
+
+    // Voice note attachment (simulated)
+    let voiceTimeout;
+    voiceBtn.addEventListener('mousedown', () => {
+        voiceBtn.style.color = '#dc2626';
+        clearTimeout(voiceTimeout);
+        voiceTimeout = setTimeout(() => {
+            const length = Math.floor(Math.random() * 20) + 10;
+            addVoiceMessage(length, 'user');
+            voiceBtn.style.color = 'var(--muted)';
+            setTyping(true);
+            setTimeout(() => {
+                setTyping(false);
+                addTextMessage("Voice note received! I'll transcribe this for you.", 'bot');
+            }, 1500);
+        }, 500);
+    });
+    voiceBtn.addEventListener('mouseup', () => {
+        voiceBtn.style.color = 'var(--muted)';
+        clearTimeout(voiceTimeout);
+    });
+    
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (login(username, password)) { loginError.classList.remove('visible'); }
+        else { loginError.classList.add('visible'); }
+    });
+    logoutBtn.addEventListener('click', logout);
+    toSignupBtn.addEventListener('click', () => {
+        loginContainer.classList.add('hidden');
+        signupContainer.classList.remove('hidden');
+        signupContainer.setAttribute('aria-hidden','false');
+        suUser.focus();
+    });
+    toSigninBtn.addEventListener('click', () => {
+        signupContainer.classList.add('hidden');
+        signupContainer.setAttribute('aria-hidden','true');
+        loginContainer.classList.remove('hidden');
+        usernameInput.focus();
+    });
+    signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = suUser.value.trim();
+        const p = suPass.value.trim();
+        const c = suConfirm.value.trim();
+        const eVal = suEmail.value.trim();
+        if(!u || !p || p.length < 4 || p !== c){
+            signupError.classList.add('visible');
+            return;
+        }
+        signupError.classList.remove('visible');
+        login(u, p, eVal);
+    });
+
+    if (checkAuth()) { showApp(); } else { hideApp(); }
+})();
+</script>
+</body>
+</html>

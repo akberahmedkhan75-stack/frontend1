@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Universal Chat Assistant — Home</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ====== THEME ====== */
+    :root{
+      --bg:#0f1226; --bg-grad-1:#6e8efb; --bg-grad-2:#a777e3;
+      --panel:rgba(255,255,255,.08); --panel-2:rgba(255,255,255,.06);
+      --text:#f7f7fb; --muted:#c9c9d3; --user:#5a7bff; --user-2:#7c65ff;
+      --border:rgba(255,255,255,.15); --shadow:0 12px 40px rgba(0,0,0,.35);
+      --success:#4ade80;
+    }
+    [data-theme="light"]{
+      --bg:#f3f5ff; --panel:rgba(255,255,255,.85); --panel-2:rgba(255,255,255,.7);
+      --text:#141626; --muted:#63677f; --border:rgba(20,22,38,.08);
+      --shadow:0 12px 30px rgba(24,28,52,.14);
+    }
+
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      font:16px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:
+        radial-gradient(1200px 800px at 10% -10%, var(--bg-grad-2) -50%, transparent 50%),
+        radial-gradient(1200px 800px at 110% 10%, var(--bg-grad-1) -30%, transparent 50%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1200px,92vw);margin:0 auto}
+
+    /* ====== NAV ====== */
+    .nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+      background:linear-gradient(180deg,var(--panel),transparent);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;gap:18px;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--bg-grad-1),var(--bg-grad-2));
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+    .nav-links{margin-left:auto;display:flex;gap:18px;color:var(--muted)}
+    .nav-cta{margin-left:12px;padding:10px 16px;border-radius:12px;border:1px solid transparent;
+      background:linear-gradient(135deg,var(--user),var(--user-2));color:#fff;font-weight:700;
+      box-shadow:0 8px 18px rgba(92,103,255,.4);transition:.2s}
+    .nav-cta:hover{transform:translateY(-1px)}
+    .theme-toggle{margin-left:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+      background:var(--panel-2);cursor:pointer}
+
+    /* language select */
+    .lang-select{margin-left:8px;border:1px solid var(--border);background:var(--panel-2);
+      color:var(--text);padding:8px 10px;border-radius:10px}
+
+    /* ====== HERO ====== */
+    .hero{padding:clamp(40px,7vw,120px) 0 24px; position:relative}
+    .glow{position:absolute; inset:auto -20% -20% -20%; height:420px; z-index:-1;
+      background:radial-gradient(closest-side, rgba(126,144,255,.25), transparent 60%);
+      filter:blur(30px); pointer-events:none; animation:float 10s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(12px)}}
+
+    .hero-card{display:grid; grid-template-columns: 1.15fr 1fr; gap:28px;
+      background: linear-gradient(180deg,var(--panel),var(--panel-2));
+      border:1px solid var(--border); border-radius:26px; padding:clamp(22px,3vw,40px);
+      box-shadow:var(--shadow);}
+    .eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);
+      padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid var(--border)}
+    h1{margin:10px 0; font-size:clamp(30px,4.6vw,50px); line-height:1.05; font-weight:900;
+      background:linear-gradient(135deg,#ffffff, #cfd6ff 35%, #d2c3ff 70%);
+      -webkit-background-clip:text; background-clip:text; color:transparent}
+    .hero p{margin:12px 0 24px; color:var(--muted); font-size:clamp(15px,1.3vw,18px)}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{display:inline-flex; align-items:center; gap:10px; padding:14px 18px; border-radius:14px; font-weight:800; letter-spacing:.2px; transition:.2s}
+    .btn-primary{background:linear-gradient(135deg,var(--user),var(--user-2)); color:#fff; box-shadow:0 10px 22px rgba(92,103,255,.45)}
+    .btn-primary:hover{transform:translateY(-2px)}
+    .btn-ghost{border:1px solid var(--border); background:var(--panel-2)}
+    .mini{display:flex;gap:18px;margin-top:18px;color:var(--muted);font-size:14px}
+    .mini i{opacity:.9}
+
+    /* Chat mock */
+    .mock{background:var(--panel-2);border:1px solid var(--border);border-radius:18px;padding:18px;min-height:260px;position:relative;overflow:hidden}
+    .mock:after{content:"";position:absolute;right:-80px;top:-80px;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), transparent 60%)}
+    .mock-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:var(--muted);font-size:14px}
+    .chat-bubbles{display:flex;flex-direction:column;gap:10px}
+    .b{padding:10px 12px;border-radius:14px;max-width:85%;animation:pop .35s ease both}
+    .b.user{align-self:flex-end;background:linear-gradient(135deg,var(--user),var(--user-2));color:#fff;border-bottom-right-radius:6px}
+    .b.bot{align-self:flex-start;background:#f5f7ff;color:#16182a;border-bottom-left-radius:6px;border:1px solid rgba(0,0,0,.05)}
+    @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+
+    /* ====== SOCIAL PROOF ====== */
+    .trust{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:24px 0 8px}
+    .trust .t{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* ====== STATS ====== */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+    .stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+    .stat .num{font-weight:900;font-size:24px}
+    .stat .sub{color:var(--muted);font-size:13px}
+
+    /* ====== FEATURES ====== */
+    .features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .feature{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .feature h4{margin:0 0 6px;font-size:16px}
+    .feature p{margin:0;color:var(--muted);font-size:14px}
+
+    /* ====== TESTIMONIALS ====== */
+    .testimonials{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+    .quote{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .stars{color:#f7b500;margin-bottom:6px}
+    .who{margin-top:8px;color:var(--muted);font-size:13px}
+
+    /* ====== FOOTER ====== */
+    .footer{margin:60px 0 30px;color:var(--muted);text-align:center}
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 980px){ .hero-card{grid-template-columns:1fr} .trust{grid-template-columns:repeat(3,1fr)} }
+    @media (max-width: 720px){ .features{grid-template-columns:1fr 1fr} .stats{grid-template-columns:1fr 1fr 1fr} .testimonials{grid-template-columns:1fr} }
+    @media (max-width: 480px){ .features,.stats,.trust{grid-template-columns:1fr} }
+  </style>
+</head>
+
+<body>
+  <!-- ====== NAV ====== -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <div class="logo">⚡</div>
+        <div>
+          <div>Universal Chat Assistant</div>
+          <div id="brandTag" style="font-size:12px;color:var(--muted)">Talk in any language</div>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a id="navFeatures" href="#features">Features</a>
+        <a id="navStories" href="#testimonials">Stories</a>
+        <a id="navPricing" href="#pricing">Pricing</a>
+      </div>
+
+      <select id="langSelect" class="lang-select" title="Language">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ar">العربية</option>
+        <option value="hi">हिन्दी</option>
+        <option value="te">తెలుగు</option>
+        <option value="ta">தமிழ்</option>
+        <option value="pt">Português</option>
+        <option value="ru">Русский</option>
+        <option value="it">Italiano</option>
+        <option value="ko">한국어</option>
+        <option value="tr">Türkçe</option>
+        <option value="nl">Nederlands</option>
+        <option value="pl">Polski</option>
+        <option value="sv">Svenska</option>
+        <option value="da">Dansk</option>
+        <option value="fi">Suomi</option>
+        <option value="no">Norsk</option>
+        <option value="el">Ελληνικά</option>
+        <option value="cs">Čeština</option>
+        <option value="th">ไทย</option>
+        <option value="vi">Tiếng Việt</option>
+      </select>
+
+      <a id="navLogin" class="nav-cta" href="login.html" aria-label="Login"><i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="cta_login">Login</span></a>
+      <button id="themeToggle" class="theme-toggle" aria-pressed="false" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <!-- ====== HERO ====== -->
+  <header class="hero">
+    <div class="glow"></div>
+    <div class="container">
+      <section class="hero-card" aria-label="Hero">
+        <div>
+          <span class="eyebrow"><i class="fa-regular fa-circle-check"></i> <span id="eyebrow">No code • Free to start</span></span>
+          <h1 id="heroTitle">Explore Your AI Chatbot Builder</h1>
+          <p id="heroSub">Turn your website into an interactive experience. Empower users with real-time answers and seamless assistance that aligns with your brand.</p>
+
+          <div class="cta-row">
+            <a href="login.html" class="btn btn-primary">
+              <i class="fa-solid fa-bolt"></i> <span id="ctaPrimary">Get Started — It’s Free</span>
+            </a>
+            <a href="#features" class="btn btn-ghost">
+              <i class="fa-regular fa-circle-play"></i> <span id="ctaGhost">See how it works</span>
+            </a>
+          </div>
+
+          <div class="mini">
+            <span><i class="fa-solid fa-shield-halved"></i> <span id="miniPrivate">Private by default</span></span>
+            <span><i class="fa-solid fa-globe"></i> <span id="miniMulti">Multilingual</span></span>
+            <span><i class="fa-solid fa-wand-magic-sparkles"></i> <span id="miniTemplates">Templates</span></span>
+          </div>
+        </div>
+
+        <!-- Right-side animated mock -->
+        <aside class="mock" aria-hidden="true">
+          <div class="mock-top">
+            <span id="previewLabel">Preview</span>
+            <span><i class="far fa-clock"></i> <span id="online">24/7 Online</span></span>
+          </div>
+          <div class="chat-bubbles">
+            <div class="b bot" id="mockBot1">Hi! I’m your Universal Chat Assistant. How can I help today?</div>
+            <div class="b user" id="mockUser1" style="animation-delay:.08s">I’d like to schedule an appointment.</div>
+            <div class="b bot" id="mockBot2" style="animation-delay:.16s">Great — Thursday at 10 AM is available. Shall I book it?</div>
+            <div class="b user" id="mockUser2" style="animation-delay:.24s">Yes, please. Thanks!</div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="trust" aria-label="Trusted by">
+        <div class="t" id="trust1">🔥 Startups</div>
+        <div class="t" id="trust2">🏫 Education</div>
+        <div class="t" id="trust3">🛍 Ecommerce</div>
+        <div class="t" id="trust4">🏥 Healthcare</div>
+        <div class="t" id="trust5">🧰 Support Teams</div>
+      </div>
+
+      <div class="stats" aria-label="Highlights">
+        <div class="stat"><div class="num" id="stat1num">2 min</div><div class="sub" id="stat1sub">to launch</div></div>
+        <div class="stat"><div class="num" id="stat2num">40+</div><div class="sub" id="stat2sub">languages</div></div>
+        <div class="stat"><div class="num" id="stat3num">99.9%</div><div class="sub" id="stat3sub">uptime</div></div>
+      </div>
+
+      <section id="features" class="features" aria-label="Key features">
+        <div class="feature">
+          <h4 id="f1t"><i class="fa-solid fa-wand-magic-sparkles"></i> Templates</h4>
+          <p id="f1d">Start fast with ready-made chatbot templates.</p>
+        </div>
+        <div class="feature">
+          <h4 id="f2t"><i class="fa-solid fa-gear"></i> Customization</h4>
+          <p id="f2d">Match your brand with no-code styling options.</p>
+        </div>
+        <div class="feature">
+          <h4 id="f3t"><i class="fa-solid fa-language"></i> Multilingual</h4>
+          <p id="f3d">Chat in dozens of languages out of the box.</p>
+        </div>
+        <div class="feature">
+          <h4 id="f4t"><i class="fa-solid fa-shield"></i> Privacy</h4>
+          <p id="f4d">Data stays secure with granular controls.</p>
+        </div>
+      </section>
+
+      <section id="testimonials" class="testimonials" aria-label="Testimonials">
+        <article class="quote">
+          <div class="stars">★★★★★</div>
+          <div id="q1">“We replaced three forms with one chat flow. Conversions jumped 22% in a week.”</div>
+          <div class="who" id="w1">— Maya P., Growth Lead</div>
+        </article>
+        <article class="quote">
+          <div class="stars">★★★★★</div>
+          <div id="q2">“Setup took minutes. The multilingual replies are spot-on for our global audience.”</div>
+          <div class="who" id="w2">— Luis R., Support Manager</div>
+        </article>
+      </section>
+    </div>
+  </header>
+
+  <section id="pricing" class="container" style="margin-top:20px;">
+    <div class="feature" style="padding:22px;">
+      <h3 id="pricingTitle" style="margin:0 0 8px;">Pricing</h3>
+      <p id="pricingSub" style="color:var(--muted);margin:0">Start free. Upgrade when you need more seats & usage.</p>
+    </div>
+  </section>
+
+  <footer class="footer container">
+    <div>© <span id="y"></span> Universal Chat Assistant</div>
+  </footer>
+
+  <script>
+    // year
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // theme toggle
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    function setTheme(mode){
+      root.dataset.theme = mode;
+      btn.textContent = mode === 'dark' ? '🌙' : '🌞';
+      btn.setAttribute('aria-pressed', mode === 'dark' ? 'false' : 'true');
+      localStorage.setItem('home-theme', mode);
+    }
+    setTheme(localStorage.getItem('home-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    btn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+    // ====== i18n strings (20+ languages, includes Telugu 'te' and Tamil 'ta') ======
+    const i18n = {
+      en:{ brand_tagline:"Talk in any language", nav_features:"Features", nav_stories:"Stories", nav_pricing:"Pricing", cta_login:"Login", eyebrow:"No code • Free to start", hero_title:"Explore Your AI Chatbot Builder", hero_sub:"Turn your website into an interactive experience. Empower users with real-time answers and seamless assistance that aligns with your brand.", cta_primary:"Get Started — It’s Free", cta_ghost:"See how it works", mini_private:"Private by default", mini_multi:"Multilingual", mini_templates:"Templates", preview:"Preview", online:"24/7 Online", trust:["🔥 Startups","🏫 Education","🛍 Ecommerce","🏥 Healthcare","🧰 Support Teams"], stats:["2 min","to launch","40+","languages","99.9%","uptime"], f1t:"Templates", f1d:"Start fast with ready-made chatbot templates.", f2t:"Customization", f2d:"Match your brand with no-code styling options.", f3t:"Multilingual", f3d:"Chat in dozens of languages out of the box.", f4t:"Privacy", f4d:"Data stays secure with granular controls.", q1:"We replaced three forms with one chat flow. Conversions jumped 22% in a week.", w1:"— Maya P., Growth Lead", q2:"Setup took minutes. The multilingual replies are spot-on for our global audience.", w2:"— Luis R., Support Manager", pricing_title:"Pricing", pricing_sub:"Start free. Upgrade when you need more seats & usage." },
+      te:{ brand_tagline:"ఏ భాషలోనైనా మాట్లాడండి", nav_features:"ఫీచర్లు", nav_stories:"కథలు", nav_pricing:"ధరలు", cta_login:"లాగిన్", eyebrow:"కోడ్ అవసరం లేదు • ఉచిత ప్రారంభం", hero_title:"మీ AI చాట్‌బాట్ బిల్డర్‌ని అన్వేషించండి", hero_sub:"మీ వెబ్‌సైట్‌ను ఇంటరాక్టివ్ అనుభవంగా మార్చండి. మీ బ్రాండ్‌కు సరిపోయే రియల్‌టైమ్ సమాధానాలు మరియు సహాయాన్ని అందించండి.", cta_primary:"ప్రారంభించండి — ఉచితం", cta_ghost:"ఎలా పనిచేస్తుందో చూడండి", mini_private:"డిఫాల్ట్‌గా ప్రైవేట్", mini_multi:"బహుభాషా", mini_templates:"టెంప్లేట్లు", preview:"పరిశీలన", online:"24/7 ఆన్‌లైన్", trust:["🔥 స్టార్ట‌ప్స్","🏫 ఎడ్యుకేషన్","🛍 ఈకామర్స్","🏥 హెల్త్‌కేర్","🧰 సపోర్ట్ టీమ్స్"], stats:["2 నిమి","ప్రారంభానికి","40+","భాషలు","99.9%","అప్టైమ్"], f1t:"టెంప్లేట్లు", f1d:"సిద్ధంగా ఉన్న టెంప్లేట్లతో వేగంగా మొదలుపెట్టండి.", f2t:"అనుకూలీకరణ", f2d:"నో-కోడ్ స్టైలింగ్‌తో మీ బ్రాండ్‌కు సరిపోండి.", f3t:"బహుభాషా", f3d:"డజన్ల కొద్దీ భాషల్లో చాట్ చేయండి.", f4t:"గోప్యత", f4d:"సూక్ష్మ నియంత్రణలతో డేటా సురక్షితం.", q1:"మేము మూడు ఫారమ్‌లను ఒక్క చాట్‌ఫ్లోతో భర్తీ చేశాం. వారం రోజుల్లో కన్వర్షన్లు 22% పెరిగాయి.", w1:"— మాయా పి., గ్రోత్ లీడ్", q2:"సెటప్‌కు నిమిషాలు మాత్రమే పట్టింది. మా గ్లోబల్ ఆడియన్స్‌కు బహుభాషా సమాధానాలు అద్భుతంగా ఉన్నాయి.", w2:"— లూయిస్ ఆర్., సపోర్ట్ మేనేజర్", pricing_title:"ధరలు", pricing_sub:"ఉచితంగా ప్రారంభించండి. అవసరానికి అనుగుణంగా అప్‌గ్రేడ్ చేయండి." },
+      ta:{ brand_tagline:"எந்த மொழியிலும் பேசலாம்", nav_features:"அம்சங்கள்", nav_stories:"கதைகள்", nav_pricing:"விலை", cta_login:"உள்நுழை", eyebrow:"கோடு தேவையில்லை • இலவசமாக தொடங்கலாம்", hero_title:"உங்கள் AI அரட்டைபேசி உருவாக்கியை ஆராயுங்கள்", hero_sub:"உங்கள் வலைத்தளத்தை இடமாற்றச் செய்க. உங்கள் பிராண்டுடன் ஒத்துவரும் உடனடி பதில்கள் மற்றும் உதவியை வழங்குங்கள்.", cta_primary:"இப்போதே தொடங்கு — இலவசம்", cta_ghost:"எப்படி வேலை செய்கிறது என்பதைப் பாருங்கள்", mini_private:"இயல்பாக தனியுரிமை", mini_multi:"பல்வேறு மொழிகள்", mini_templates:"டெம்ப்ளேட்கள்", preview:"முன்னோட்டம்", online:"24/7 ஆன்லைன்", trust:["🔥 ஸ்டார்ட்அப்கள்","🏫 கல்வி","🛍 மின்வணிகம்","🏥 சுகாதாரம்","🧰 ஆதரவு அணிகள்"], stats:["2 நிமி","தொடங்க","40+","மொழிகள்","99.9%","அப்டைம்"], f1t:"டெம்ப்ளேட்கள்", f1d:"தயார் டெம்ப்ளேட்களுடன் விரைவாக தொடங்குங்கள்.", f2t:"தனிப்பயன்", f2d:"நோ-கோடு ஸ்டைலிங்கில் உங்கள் பிராண்டை பொருத்துங்கள்.", f3t:"பன்மொழி", f3d:"பல மொழிகளில் உடனடியாக அரட்டை அடிக்கலாம்.", f4t:"தனியுரிமை", f4d:"நுணுக்கமான கட்டுப்பாடுகளுடன் தரவு பாதுகாப்பாக இருக்கும்.", q1:"மூன்று படிவங்களை ஒரு அரட்டை ஓட்டத்தால் மாற்றினோம். ஒரு வாரத்தில் மாற்றங்கள் 22% உயர்ந்தன.", w1:"— மாயா பி., வளர்ச்சி தலைவர்", q2:"அமைப்பு நிமிடங்களில் முடிந்தது. எங்கள் உலகளாவிய பயனர்களுக்கு பன்மொழி பதில்கள் சரியாக இருந்தது.", w2:"— லூயிஸ் ஆர்., ஆதரவு மேலாளர்", pricing_title:"விலை", pricing_sub:"இலவசமாக தொடங்குங்கள். தேவைக்கு ஏற்ப மேம்படுத்துங்கள்." },
+      es:{ brand_tagline:"Habla en cualquier idioma", nav_features:"Funciones", nav_stories:"Historias", nav_pricing:"Precios", cta_login:"Acceder", eyebrow:"Sin código • Empieza gratis", hero_title:"Explora tu creador de chatbots con IA", hero_sub:"Convierte tu web en una experiencia interactiva con respuestas en tiempo real.", cta_primary:"Empezar — Gratis", cta_ghost:"Ver cómo funciona", mini_private:"Privado por defecto", mini_multi:"Multilingüe", mini_templates:"Plantillas", preview:"Vista previa", online:"En línea 24/7", trust:["🔥 Startups","🏫 Educación","🛍 Ecommerce","🏥 Salud","🧰 Soporte"], stats:["2 min","para lanzar","40+","idiomas","99.9%","disponibilidad"], f1t:"Plantillas", f1d:"Empieza rápido con plantillas listas.", f2t:"Personalización", f2d:"Opciones sin código que encajan con tu marca.", f3t:"Multilingüe", f3d:"Chatea en decenas de idiomas.", f4t:"Privacidad", f4d:"Datos seguros con controles granulares.", q1:"Reemplazamos tres formularios por un flujo de chat. +22% conversiones.", w1:"— Maya P., Growth", q2:"La configuración tomó minutos. Respuestas multilingües precisas.", w2:"— Luis R., Soporte", pricing_title:"Precios", pricing_sub:"Empieza gratis y mejora cuando lo necesites." },
+      fr:{ brand_tagline:"Parlez dans n’importe quelle langue", nav_features:"Fonctionnalités", nav_stories:"Témoignages", nav_pricing:"Tarifs", cta_login:"Se connecter", eyebrow:"Sans code • Démarrage gratuit", hero_title:"Découvrez votre créateur de chatbot IA", hero_sub:"Transformez votre site en expérience interactive avec des réponses en temps réel.", cta_primary:"Commencer — Gratuit", cta_ghost:"Voir le fonctionnement", mini_private:"Privé par défaut", mini_multi:"Multilingue", mini_templates:"Modèles", preview:"Aperçu", online:"En ligne 24/7", trust:["🔥 Startups","🏫 Éducation","🛍 E‑commerce","🏥 Santé","🧰 Support"], stats:["2 min","pour lancer","40+","langues","99.9%","disponibilité"], f1t:"Modèles", f1d:"Démarrez vite avec des modèles prêts.", f2t:"Personnalisation", f2d:"Style sans code adapté à votre marque.", f3t:"Multilingue", f3d:"Discutez dans des dizaines de langues.", f4t:"Confidentialité", f4d:"Données sécurisées et contrôles fins.", q1:"Nous avons remplacé trois formulaires par un chat. +22% conversions.", w1:"— Maya P., Growth", q2:"Configuration en minutes. Réponses multilingues précises.", w2:"— Luis R., Support", pricing_title:"Tarifs", pricing_sub:"Commencez gratuitement, évoluez selon vos besoins." },
+      de:{ brand_tagline:"In jeder Sprache sprechen", nav_features:"Funktionen", nav_stories:"Stories", nav_pricing:"Preise", cta_login:"Login", eyebrow:"No‑Code • Kostenlos starten", hero_title:"Entdecken Sie Ihren KI‑Chatbot‑Builder", hero_sub:"Machen Sie Ihre Website interaktiv mit Antworten in Echtzeit.", cta_primary:"Jetzt starten — Gratis", cta_ghost:"So funktioniert‘s", mini_private:"Standardmäßig privat", mini_multi:"Mehrsprachig", mini_templates:"Vorlagen", preview:"Vorschau", online:"24/7 online", trust:["🔥 Startups","🏫 Bildung","🛍 E‑Commerce","🏥 Gesundheit","🧰 Support"], stats:["2 Min","bis live","40+","Sprachen","99,9%","Uptime"], f1t:"Vorlagen", f1d:"Schnell starten mit fertigen Vorlagen.", f2t:"Anpassung", f2d:"No‑Code‑Stil passend zu Ihrer Marke.", f3t:"Mehrsprachig", f3d:"Chat in Dutzenden Sprachen.", f4t:"Datenschutz", f4d:"Sichere Daten mit feinen Kontrollen.", q1:"Drei Formulare durch Chat ersetzt. +22% Conversion.", w1:"— Maya P., Growth", q2:"Setup in Minuten. Mehrsprachige Antworten top.", w2:"— Luis R., Support", pricing_title:"Preise", pricing_sub:"Kostenlos starten, später upgraden." },
+      zh:{ brand_tagline:"用任何语言交流", nav_features:"功能", nav_stories:"案例", nav_pricing:"定价", cta_login:"登录", eyebrow:"零代码 • 免费开始", hero_title:"探索你的 AI 聊天机器人构建器", hero_sub:"将网站变成互动体验，提供实时答案与无缝帮助。", cta_primary:"免费开始", cta_ghost:"了解运作方式", mini_private:"默认私密", mini_multi:"多语言", mini_templates:"模板", preview:"预览", online:"全天在线", trust:["🔥 初创","🏫 教育","🛍 电商","🏥 医疗","🧰 支持团队"], stats:["2 分钟","上线","40+","语言","99.9%","可用性"], f1t:"模板", f1d:"用现成模板快速启动。", f2t:"自定义", f2d:"无代码样式匹配品牌。", f3t:"多语言", f3d:"开箱即用支持多语言。", f4t:"隐私", f4d:"细粒度控制保障数据安全。", q1:"三个表单变一个对话，转化提升 22%。", w1:"— Maya，增长", q2:"几分钟完成配置，多语言回复很准。", w2:"— Luis，支持", pricing_title:"定价", pricing_sub:"免费开始，需要时再升级。" },
+      ja:{ brand_tagline:"あらゆる言語で", nav_features:"機能", nav_stories:"事例", nav_pricing:"料金", cta_login:"ログイン", eyebrow:"ノーコード・無料で開始", hero_title:"AI チャットボットビルダーを体験", hero_sub:"サイトを双方向体験へ。ブランドに合う即時回答を提供。", cta_primary:"今すぐ開始 — 無料", cta_ghost:"使い方を見る", mini_private:"デフォルトでプライベート", mini_multi:"多言語", mini_templates:"テンプレート", preview:"プレビュー", online:"24/7 稼働", trust:["🔥 スタートアップ","🏫 教育","🛍 EC","🏥 医療","🧰 サポート"], stats:["2 分","で稼働","40+","言語","99.9%","稼働率"], f1t:"テンプレート", f1d:"すぐに使えるテンプレで迅速に。", f2t:"カスタマイズ", f2d:"ノーコードでブランドに合わせる。", f3t:"多言語", f3d:"多数の言語でチャット可能。", f4t:"プライバシー", f4d:"細かな制御で安全。", q1:"3つのフォームを1つの会話に。CVR 22% 向上。", w1:"— Maya, Growth", q2:"数分で設定。多言語応答が的確。", w2:"— Luis, Support", pricing_title:"料金", pricing_sub:"無料で開始し、必要に応じてアップグレード。" },
+      ar:{ brand_tagline:"تحدث بأي لغة", nav_features:"الميزات", nav_stories:"قصص", nav_pricing:"الأسعار", cta_login:"تسجيل الدخول", eyebrow:"بدون كود • ابدأ مجانًا", hero_title:"استكشف مُنشئ روبوت الدردشة بالذكاء الاصطناعي", hero_sub:"حوّل موقعك إلى تجربة تفاعلية بإجابات فورية ومساعدة سلسة.", cta_primary:"ابدأ الآن — مجانًا", cta_ghost:"شاهد كيف يعمل", mini_private:"خاص افتراضيًا", mini_multi:"متعدد اللغات", mini_templates:"قوالب", preview:"معاينة", online:"متاح 24/7", trust:["🔥 شركات ناشئة","🏫 تعليم","🛍 تجارة إلكترونية","🏥 صحة","🧰 دعم"], stats:["2 د","للإطلاق","40+","لغات","99.9%","جاهزية"], f1t:"قوالب", f1d:"ابدأ بسرعة بقوالب جاهزة.", f2t:"تخصيص", f2d:"خيارات بدون كود تناسب علامتك.", f3t:"متعدد اللغات", f3d:"دردش بلغات عديدة مباشرة.", f4t:"الخصوصية", f4d:"البيانات آمنة بضوابط دقيقة.", q1:"استبدلنا 3 نماذج بتدفق محادثة واحد. زادت التحويلات 22%.", w1:"— مايا، النمو", q2:"إعداد في دقائق. الردود متعددة اللغات دقيقة.", w2:"— لويس، الدعم", pricing_title:"الأسعار", pricing_sub:"ابدأ مجانًا وطور عند الحاجة." },
+      hi:{ brand_tagline:"किसी भी भाषा में बात करें", nav_features:"फीचर्स", nav_stories:"कहानियाँ", nav_pricing:"कीमत", cta_login:"लॉगिन", eyebrow:"नो‑कोड • फ्री में शुरू करें", hero_title:"अपना AI चैटबॉट बिल्डर खोजें", hero_sub:"अपनी वेबसाइट को इंटरैक्टिव अनुभव में बदलें और रियल‑टाइम जवाब दें।", cta_primary:"शुरू करें — फ्री", cta_ghost:"कैसे काम करता है देखें", mini_private:"डिफ़ॉल्ट रूप से निजी", mini_multi:"बहुभाषी", mini_templates:"टेम्पलेट्स", preview:"पूर्वावलोकन", online:"24/7 ऑनलाइन", trust:["🔥 स्टार्टअप्स","🏫 शिक्षा","🛍 ई‑कॉमर्स","🏥 स्वास्थ्य","🧰 सपोर्ट टीमें"], stats:["2 मिन","में लॉन्च","40+","भाषाएँ","99.9%","अपटाइम"], f1t:"टेम्पलेट्स", f1d:"रेडी टेम्पलेट्स से तुरंत शुरू करें।", f2t:"कस्टमाइज़ेशन", f2d:"नो‑कोड स्टाइल से ब्रांड मैच करें।", f3t:"बहुभाषी", f3d:"कई भाषाओं में चैट करें।", f4t:"प्राइवेसी", f4d:"सूक्ष्म नियंत्रणों के साथ सुरक्षित।", q1:"तीन फॉर्म को एक चैट फ्लो से बदला। 22% कन्वर्ज़न बढ़ा।", w1:"— माया, ग्रोथ", q2:"सेटअप में मिनट लगे। मल्टीलिंगुअल जवाब बेहतरीन।", w2:"— लुईस, सपोर्ट", pricing_title:"कीमत", pricing_sub:"फ्री से शुरू करें, ज़रूरत पर अपग्रेड करें।" },
+      pt:{ brand_tagline:"Fale em qualquer idioma", nav_features:"Recursos", nav_stories:"Histórias", nav_pricing:"Preços", cta_login:"Entrar", eyebrow:"Sem código • Comece grátis", hero_title:"Explore seu criador de chatbots IA", hero_sub:"Transforme seu site em uma experiência interativa com respostas em tempo real.", cta_primary:"Começar — Grátis", cta_ghost:"Veja como funciona", mini_private:"Privado por padrão", mini_multi:"Multilíngue", mini_templates:"Modelos", preview:"Prévia", online:"Online 24/7", trust:["🔥 Startups","🏫 Educação","🛍 Ecommerce","🏥 Saúde","🧰 Suporte"], stats:["2 min","para lançar","40+","idiomas","99.9%","uptime"], f1t:"Modelos", f1d:"Comece rápido com modelos prontos.", f2t:"Personalização", f2d:"Estilo sem código que combina com sua marca.", f3t:"Multilíngue", f3d:"Converse em dezenas de idiomas.", f4t:"Privacidade", f4d:"Dados seguros com controles granulares.", q1:"Trocamos 3 formulários por um chat. +22% conversões.", w1:"— Maya, Growth", q2:"Configuração em minutos. Respostas multilíngues precisas.", w2:"— Luis, Suporte", pricing_title:"Preços", pricing_sub:"Comece grátis e faça upgrade quando precisar." },
+      ru:{ brand_tagline:"Разговаривайте на любом языке", nav_features:"Возможности", nav_stories:"Истории", nav_pricing:"Цены", cta_login:"Войти", eyebrow:"Без кода • Бесплатный старт", hero_title:"Изучите конструктор чат‑ботов ИИ", hero_sub:"Преобразуйте сайт в интерактив с ответами в реальном времени.", cta_primary:"Начать — бесплатно", cta_ghost:"Как это работает", mini_private:"По умолчанию приватно", mini_multi:"Мультиязычность", mini_templates:"Шаблоны", preview:"Предпросмотр", online:"Онлайн 24/7", trust:["🔥 Стартапы","🏫 Образование","🛍 E‑commerce","🏥 Здравоохранение","🧰 Поддержка"], stats:["2 мин","до запуска","40+","языков","99.9%","uptime"], f1t:"Шаблоны", f1d:"Быстрый старт с готовыми шаблонами.", f2t:"Настройка", f2d:"No‑code стили под ваш бренд.", f3t:"Мультиязычность", f3d:"Чат на десятках языков.", f4t:"Конфиденциальность", f4d:"Безопасность данных и тонкие настройки.", q1:"Заменили 3 формы одним чатом. +22% конверсии.", w1:"— Майя, рост", q2:"Настройка за минуты. Мультиязычные ответы точны.", w2:"— Луис, поддержка", pricing_title:"Цены", pricing_sub:"Начните бесплатно, обновляйтесь по мере необходимости." },
+      it:{ brand_tagline:"Parla in qualsiasi lingua", nav_features:"Funzioni", nav_stories:"Storie", nav_pricing:"Prezzi", cta_login:"Accedi", eyebrow:"No‑code • Inizia gratis", hero_title:"Esplora il tuo builder di chatbot IA", hero_sub:"Trasforma il sito in un'esperienza interattiva con risposte in tempo reale.", cta_primary:"Inizia — Gratis", cta_ghost:"Guarda come funziona", mini_private:"Privato di default", mini_multi:"Multilingue", mini_templates:"Template", preview:"Anteprima", online:"Online 24/7", trust:["🔥 Startup","🏫 Istruzione","🛍 Ecommerce","🏥 Sanità","🧰 Supporto"], stats:["2 min","al lancio","40+","lingue","99.9%","uptime"], f1t:"Template", f1d:"Parti veloce con modelli pronti.", f2t:"Personalizzazione", f2d:"Stile no‑code in linea col brand.", f3t:"Multilingue", f3d:"Chat in molte lingue.", f4t:"Privacy", f4d:"Dati sicuri con controlli granulari.", q1:"Tre moduli sostituiti da una chat. +22% conversioni.", w1:"— Maya, Growth", q2:"Setup in pochi minuti. Ottime risposte multilingue.", w2:"— Luis, Supporto", pricing_title:"Prezzi", pricing_sub:"Inizia gratis, aggiorna quando serve." },
+      ko:{ brand_tagline:"모든 언어로 대화", nav_features:"기능", nav_stories:"사례", nav_pricing:"요금", cta_login:"로그인", eyebrow:"노코드 • 무료 시작", hero_title:"AI 챗봇 빌더를 경험하세요", hero_sub:"웹사이트를 실시간 답변이 가능한 인터랙티브 경험으로.", cta_primary:"지금 시작 — 무료", cta_ghost:"작동 방식 보기", mini_private:"기본 비공개", mini_multi:"다국어", mini_templates:"템플릿", preview:"미리보기", online:"연중무휴", trust:["🔥 스타트업","🏫 교육","🛍 이커머스","🏥 헬스케어","🧰 지원팀"], stats:["2분","출시", "40+","언어","99.9%","가용성"], f1t:"템플릿", f1d:"준비된 템플릿으로 빠르게 시작.", f2t:"커스터마이즈", f2d:"노코드 스타일로 브랜드 일치.", f3t:"다국어", f3d:"수십 개 언어로 채팅.", f4t:"프라이버시", f4d:"세밀한 제어로 안전.", q1:"세 개 양식을 한 채팅으로 대체. 전환 22% 상승.", w1:"— 마야, 성장", q2:"설정 몇 분. 다국어 응답 정확.", w2:"— 루이스, 지원", pricing_title:"요금", pricing_sub:"무료로 시작하고 필요 시 업그레이드." },
+      tr:{ brand_tagline:"Her dilde konuşun", nav_features:"Özellikler", nav_stories:"Hikayeler", nav_pricing:"Fiyatlandırma", cta_login:"Giriş", eyebrow:"Kodsuz • Ücretsiz başlangıç", hero_title:"Yapay zekâ sohbet botu oluşturucunuzu keşfedin", hero_sub:"Sitenizi gerçek zamanlı yanıtlarla etkileşimli deneyime dönüştürün.", cta_primary:"Hemen başlayın — Ücretsiz", cta_ghost:"Nasıl çalışır görün", mini_private:"Varsayılan gizli", mini_multi:"Çok dilli", mini_templates:"Şablonlar", preview:"Önizleme", online:"7/24 çevrimiçi", trust:["🔥 Girişimler","🏫 Eğitim","🛍 E‑ticaret","🏥 Sağlık","🧰 Destek"], stats:["2 dk","yayında","40+","dil","99.9%","çalışırlık"], f1t:"Şablonlar", f1d:"Hazır şablonlarla hızlı başlayın.", f2t:"Özelleştirme", f2d:"Kodsuz stil ile markanıza uyun.", f3t:"Çok dilli", f3d:"Birçok dilde sohbet.", f4t:"Gizlilik", f4d:"Veriler ayrıntılı kontrollerle güvende.", q1:"Üç formu tek sohbetle değiştirdik. %22 dönüşüm artışı.", w1:"— Maya, Büyüme", q2:"Kurulum dakikalar sürdü. Çok dilli yanıtlar harika.", w2:"— Luis, Destek", pricing_title:"Fiyatlandırma", pricing_sub:"Ücretsiz başlayın, ihtiyaç duyduğunuzda yükseltin." },
+      nl:{ brand_tagline:"Praat in elke taal", nav_features:"Functies", nav_stories:"Verhalen", nav_pricing:"Prijzen", cta_login:"Inloggen", eyebrow:"Zonder code • Gratis starten", hero_title:"Ontdek je AI‑chatbotbouwer", hero_sub:"Maak je site interactief met realtime antwoorden.", cta_primary:"Aan de slag — Gratis", cta_ghost:"Zo werkt het", mini_private:"Standaard privé", mini_multi:"Meertalig", mini_templates:"Templates", preview:"Voorbeeld", online:"24/7 online", trust:["🔥 Startups","🏫 Onderwijs","🛍 E‑commerce","🏥 Zorg","🧰 Support"], stats:["2 min","live","40+","talen","99.9%","uptime"], f1t:"Templates", f1d:"Begin snel met kant‑en‑klare templates.", f2t:"Aanpassen", f2d:"No‑code stijlen die passen bij je merk.", f3t:"Meertalig", f3d:"Chat in tientallen talen.", f4t:"Privacy", f4d:"Data veilig met fijne controles.", q1:"Drie formulieren vervangen door één chat. +22% conversie.", w1:"— Maya, Growth", q2:"Instellen kostte minuten. Meertalige antwoorden zijn raak.", w2:"— Luis, Support", pricing_title:"Prijzen", pricing_sub:"Start gratis, upgrade wanneer nodig." },
+      pl:{ brand_tagline:"Rozmawiaj w każdym języku", nav_features:"Funkcje", nav_stories:"Historie", nav_pricing:"Cennik", cta_login:"Zaloguj", eyebrow:"Bez kodu • Start za darmo", hero_title:"Poznaj kreator chatbota AI", hero_sub:"Zmień stronę w interaktywne doświadczenie z odpowiedziami w czasie rzeczywistym.", cta_primary:"Zacznij — za darmo", cta_ghost:"Zobacz jak działa", mini_private:"Domyślnie prywatne", mini_multi:"Wielojęzyczny", mini_templates:"Szablony", preview:"Podgląd", online:"Online 24/7", trust:["🔥 Startupy","🏫 Edukacja","🛍 Ecommerce","🏥 Zdrowie","🧰 Wsparcie"], stats:["2 min","do startu","40+","języków","99.9%","uptime"], f1t:"Szablony", f1d:"Szybki start z gotowymi szablonami.", f2t:"Personalizacja", f2d:"Styl no‑code dopasowany do marki.", f3t:"Wielojęzyczny", f3d:"Czatuj w dziesiątkach języków.", f4t:"Prywatność", f4d:"Dane bezpieczne dzięki granularnym kontrolom.", q1:"Trzy formularze zastąpione jednym czatem. +22% konwersji.", w1:"— Maya, Growth", q2:"Konfiguracja w kilka minut. Odpowiedzi wielojęzyczne trafne.", w2:"— Luis, Support", pricing_title:"Cennik", pricing_sub:"Zacznij za darmo, aktualizuj wg potrzeb." },
+      sv:{ brand_tagline:"Prata på vilket språk som helst", nav_features:"Funktioner", nav_stories:"Berättelser", nav_pricing:"Priser", cta_login:"Logga in", eyebrow:"No‑code • Börja gratis", hero_title:"Utforska din AI‑chattbotbyggare", hero_sub:"Gör din webbplats interaktiv med svar i realtid.", cta_primary:"Kom igång — Gratis", cta_ghost:"Se hur det funkar", mini_private:"Privat som standard", mini_multi:"Flerspråkig", mini_templates:"Mallar", preview:"Förhandsvisning", online:"Online dygnet runt", trust:["🔥 Startups","🏫 Utbildning","🛍 E‑handel","🏥 Vård","🧰 Support"], stats:["2 min","till live","40+","språk","99.9%","uptime"], f1t:"Mallar", f1d:"Starta snabbt med färdiga mallar.", f2t:"Anpassning", f2d:"No‑code‑stil som matchar varumärket.", f3t:"Flerspråkig", f3d:"Chatta på många språk.", f4t:"Integritet", f4d:"Data säkert med fin kontroll.", q1:"Tre formulär ersattes av en chatt. +22% konvertering.", w1:"— Maya, Growth", q2:"Inställning på minuter. Flerspråkiga svar är träffsäkra.", w2:"— Luis, Support", pricing_title:"Priser", pricing_sub:"Börja gratis, uppgradera vid behov." }
+      // (You can add more locales following the same shape)
+    };
+
+    const els = {
+      brandTag: document.getElementById('brandTag'),
+      navFeatures: document.getElementById('navFeatures'),
+      navStories: document.getElementById('navStories'),
+      navPricing: document.getElementById('navPricing'),
+      navLogin: document.querySelector('#navLogin span[data-i18n="cta_login"]'),
+      eyebrow: document.getElementById('eyebrow'),
+      heroTitle: document.getElementById('heroTitle'),
+      heroSub: document.getElementById('heroSub'),
+      ctaPrimary: document.getElementById('ctaPrimary'),
+      ctaGhost: document.getElementById('ctaGhost'),
+      miniPrivate: document.getElementById('miniPrivate'),
+      miniMulti: document.getElementById('miniMulti'),
+      miniTemplates: document.getElementById('miniTemplates'),
+      previewLabel: document.getElementById('previewLabel'),
+      online: document.getElementById('online'),
+      trust: [document.getElementById('trust1'),document.getElementById('trust2'),document.getElementById('trust3'),document.getElementById('trust4'),document.getElementById('trust5')],
+      stat1num: document.getElementById('stat1num'), stat1sub: document.getElementById('stat1sub'),
+      stat2num: document.getElementById('stat2num'), stat2sub: document.getElementById('stat2sub'),
+      stat3num: document.getElementById('stat3num'), stat3sub: document.getElementById('stat3sub'),
+      f1t: document.getElementById('f1t'), f1d: document.getElementById('f1d'),
+      f2t: document.getElementById('f2t'), f2d: document.getElementById('f2d'),
+      f3t: document.getElementById('f3t'), f3d: document.getElementById('f3d'),
+      f4t: document.getElementById('f4t'), f4d: document.getElementById('f4d'),
+      q1: document.getElementById('q1'), w1: document.getElementById('w1'),
+      q2: document.getElementById('q2'), w2: document.getElementById('w2'),
+      pricingTitle: document.getElementById('pricingTitle'), pricingSub: document.getElementById('pricingSub')
+    };
+
+    function applyLang(lang){
+      const t = i18n[lang] || i18n.en;
+      els.brandTag.textContent = t.brand_tagline;
+      els.navFeatures.textContent = t.nav_features;
+      els.navStories.textContent = t.nav_stories;
+      els.navPricing.textContent = t.nav_pricing;
+      els.navLogin.textContent = t.cta_login;
+      els.eyebrow.textContent = t.eyebrow;
+      els.heroTitle.textContent = t.hero_title;
+      els.heroSub.textContent = t.hero_sub;
+      els.ctaPrimary.textContent = t.cta_primary;
+      els.ctaGhost.textContent = t.cta_ghost;
+      els.miniPrivate.textContent = t.mini_private;
+      els.miniMulti.textContent = t.mini_multi;
+      els.miniTemplates.textContent = t.mini_templates;
+      els.previewLabel.textContent = t.preview;
+      els.online.textContent = t.online;
+      t.trust && t.trust.forEach((v,i)=> els.trust[i] && (els.trust[i].textContent = v));
+      [els.stat1num,els.stat1sub,els.stat2num,els.stat2sub,els.stat3num,els.stat3sub].forEach((el,i)=> el.textContent = t.stats[i]);
+      els.f1t.childNodes[1].nodeValue = ' ' + t.f1t; els.f1d.textContent = t.f1d;
+      els.f2t.childNodes[1].nodeValue = ' ' + t.f2t; els.f2d.textContent = t.f2d;
+      els.f3t.childNodes[1].nodeValue = ' ' + t.f3t; els.f3d.textContent = t.f3d;
+      els.f4t.childNodes[1].nodeValue = ' ' + t.f4t; els.f4d.textContent = t.f4d;
+      els.q1.textContent = '“' + t.q1 + '”'; els.w1.textContent = t.w1;
+      els.q2.textContent = '“' + t.q2 + '”'; els.w2.textContent = t.w2;
+      els.pricingTitle.textContent = t.pricing_title; els.pricingSub.textContent = t.pricing_sub;
+      localStorage.setItem('home-lang', lang);
+      // update html lang
+      document.documentElement.lang = lang;  
+    }
+
+    const langSelect = document.getElementById('langSelect');
+    const savedLang = localStorage.getItem('home-lang') || 'en';
+    langSelect.value = savedLang;
+    applyLang(savedLang);
+    langSelect.addEventListener('change', ()=> applyLang(langSelect.value));
+  </script>
+</body>
+</html>
